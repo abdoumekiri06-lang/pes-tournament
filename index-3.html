@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🏆 بطولة PES</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Tahoma,sans-serif;background:#f2f7f6;color:#17212b}
+header{background:linear-gradient(135deg,#07885f,#11b88a);color:#fff;text-align:center;padding:30px 15px}
+header h1{margin:0;font-size:34px}header p{font-size:18px;margin:12px 0 0}
+nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;background:#fff;padding:18px}
+nav button{border:0;background:#087f5b;color:#fff;border-radius:12px;padding:12px 18px;font-size:16px;cursor:pointer}
+nav button.active,nav button:hover{background:#075c43}
+main{max-width:1000px;margin:auto;padding:20px}
+section{display:none}.active-section{display:block}
+.card{background:#fff;border-radius:20px;padding:22px;margin-bottom:18px;box-shadow:0 5px 20px #0000000d}
+h2{margin-top:0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
+.stat{text-align:center;padding:20px;border-radius:16px;background:#e8f7f2}.stat b{display:block;font-size:30px;color:#087f5b}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:15px;overflow:hidden}
+th,td{padding:12px;text-align:center;border-bottom:1px solid #eee}th{background:#087f5b;color:#fff}
+input,select{width:100%;padding:12px;border:1px solid #ccd7d4;border-radius:10px;font-size:15px;margin:6px 0}
+.btn{border:0;border-radius:10px;padding:11px 16px;background:#087f5b;color:#fff;cursor:pointer;margin-top:8px}.danger{background:#c0392b}
+.match{border:1px solid #e1e9e6;border-radius:15px;padding:15px;margin:10px 0;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.badge{background:#e8f7f2;color:#087f5b;padding:5px 10px;border-radius:20px}
+footer{text-align:center;padding:30px;color:#71808a}
+@media(max-width:600px){header h1{font-size:28px}nav button{font-size:14px;padding:10px 12px}.match{flex-direction:column}}
+</style>
+</head>
+<body>
+<header>
+<h1>🏆 بطولة PES</h1>
+<p>المباريات • الترتيب • الهدافون • الأدوار الإقصائية</p>
+</header>
+
+<nav>
+<button onclick="show('home')" class="active">🏠 الرئيسية</button>
+<button onclick="show('teams')">👥 اللاعبون</button>
+<button onclick="show('matches')">⚽ المباريات</button>
+<button onclick="show('standings')">📊 الترتيب</button>
+<button onclick="show('scorers')">🥅 الهدافون</button>
+<button onclick="show('knockout')">🏆 الإقصائيات</button>
+<button onclick="show('admin')">🔐 الإدارة</button>
+</nav>
+
+<main>
+<section id="home" class="active-section">
+<div class="card"><h2>مرحبًا بكم 👋</h2><p>أهلًا بكم في بطولة PES. تابعوا جميع النتائج والترتيب والهدافين والطريق إلى النهائي.</p></div>
+<div class="grid">
+<div class="stat"><b id="teamCount">0</b>اللاعبون</div>
+<div class="stat"><b id="matchCount">0</b>المباريات</div>
+<div class="stat"><b id="playedCount">0</b>المباريات المنتهية</div>
+</div>
+<div class="card"><h2>📢 آخر النتائج</h2><div id="latest">لا توجد نتائج بعد.</div></div>
+</section>
+
+<section id="teams">
+<div class="card"><h2>👥 اللاعبون</h2><div id="teamsList">لا يوجد لاعبون بعد.</div></div>
+</section>
+
+<section id="matches">
+<div class="card"><h2>⚽ المباريات</h2><div id="matchesList">لا توجد مباريات بعد.</div></div>
+</section>
+
+<section id="standings">
+<div class="card"><h2>📊 جدول الترتيب</h2>
+<table><thead><tr><th>#</th><th>اللاعب</th><th>لعب</th><th>فاز</th><th>تعادل</th><th>خسر</th><th>له</th><th>عليه</th><th>النقاط</th></tr></thead>
+<tbody id="standingsBody"></tbody></table>
+</div></section>
+
+<section id="scorers">
+<div class="card"><h2>🥅 ترتيب الهدافين</h2><div id="scorersList">لا توجد أهداف مسجلة بعد.</div></div>
+</section>
+
+<section id="knockout">
+<div class="card"><h2>🏆 الأدوار الإقصائية</h2><p>سيتم عرض ربع النهائي ونصف النهائي والنهائي هنا بعد إدخال مباريات الإقصائيات.</p>
+<div class="grid"><div class="stat">🥇 النهائي<br><b>—</b></div><div class="stat">🥈 نصف النهائي<br><b>—</b></div><div class="stat">🏅 ربع النهائي<br><b>—</b></div></div></div>
+</section>
+
+<section id="admin">
+<div class="card">
+<h2>🔐 لوحة الإدارة</h2>
+<p>هذه اللوحة تعمل على هذا الجهاز وتخزن البيانات في المتصفح.</p>
+<h3>إضافة لاعب</h3>
+<input id="playerName" placeholder="اسم اللاعب">
+<button class="btn" onclick="addPlayer()">➕ إضافة اللاعب</button>
+<h3>إضافة مباراة</h3>
+<div class="grid">
+<select id="homeTeam"></select><select id="awayTeam"></select>
+<input id="homeGoals" type="number" min="0" placeholder="أهداف صاحب الأرض">
+<input id="awayGoals" type="number" min="0" placeholder="أهداف الضيف">
+</div>
+<button class="btn" onclick="addMatch()">⚽ حفظ المباراة</button>
+<button class="btn danger" onclick="resetData()">حذف كل البيانات</button>
+</div></section>
+</main>
+<footer>🏆 بطولة PES • الموقع الرسمي للبطولة</footer>
+
+<script>
+let data=JSON.parse(localStorage.getItem('pesData')||'{"teams":[],"matches":[]}');
+function save(){localStorage.setItem('pesData',JSON.stringify(data));render()}
+function show(id){
+ document.querySelectorAll('section').forEach(s=>s.classList.remove('active-section'));
+ document.getElementById(id).classList.add('active-section');
+ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+ [...document.querySelectorAll('nav button')].find(b=>b.getAttribute('onclick').includes("'"+id+"'"))?.classList.add('active');
+ render();
+}
+function addPlayer(){
+ let n=document.getElementById('playerName').value.trim();
+ if(!n)return alert('اكتب اسم اللاعب');
+ if(data.teams.includes(n))return alert('اللاعب موجود بالفعل');
+ data.teams.push(n);document.getElementById('playerName').value='';save();
+}
+function addMatch(){
+ let h=document.getElementById('homeTeam').value,a=document.getElementById('awayTeam').value;
+ let hg=document.getElementById('homeGoals').value,ag=document.getElementById('awayGoals').value;
+ if(!h||!a||h===a||hg===''||ag==='')return alert('أكمل بيانات المباراة');
+ data.matches.push({h,a,hg:+hg,ag:+ag,date:new Date().toLocaleDateString('ar-DZ')});save();
+ document.getElementById('homeGoals').value='';document.getElementById('awayGoals').value='';
+}
+function resetData(){if(confirm('هل تريد حذف جميع بيانات البطولة؟')){data={teams:[],matches:[]};save()}}
+function render(){
+ document.getElementById('teamCount').textContent=data.teams.length;
+ document.getElementById('matchCount').textContent=data.matches.length;
+ document.getElementById('playedCount').textContent=data.matches.length;
+ let tl=document.getElementById('teamsList');tl.innerHTML=data.teams.length?data.teams.map((x,i)=>`<div class="match"><span>👤 ${i+1}. ${x}</span></div>`).join(''):'لا يوجد لاعبون بعد.';
+ let ml=document.getElementById('matchesList');
+ ml.innerHTML=data.matches.length?[...data.matches].reverse().map(m=>`<div class="match"><b>${m.h}</b><span class="badge">${m.hg} - ${m.ag}</span><b>${m.a}</b><small>${m.date}</small></div>`).join(''):'لا توجد مباريات بعد.';
+ document.getElementById('latest').innerHTML=data.matches.length?[...data.matches].reverse().slice(0,5).map(m=>`<div class="match"><b>${m.h}</b><span>${m.hg} - ${m.ag}</span><b>${m.a}</b></div>`).join(''):'لا توجد نتائج بعد.';
+ let s={};data.teams.forEach(t=>s[t]={name:t,p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0});
+ data.matches.forEach(m=>{if(!s[m.h]||!s[m.a])return;s[m.h].p++;s[m.a].p++;s[m.h].gf+=m.hg;s[m.h].ga+=m.ag;s[m.a].gf+=m.ag;s[m.a].ga+=m.hg;
+ if(m.hg>m.ag){s[m.h].w++;s[m.h].pts+=3;s[m.a].l++}else if(m.hg<m.ag){s[m.a].w++;s[m.a].pts+=3;s[m.h].l++}else{s[m.h].d++;s[m.a].d++;s[m.h].pts++;s[m.a].pts++}});
+ let arr=Object.values(s).sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf);
+ document.getElementById('standingsBody').innerHTML=arr.map((x,i)=>`<tr><td>${i+1}</td><td><b>${x.name}</b></td><td>${x.p}</td><td>${x.w}</td><td>${x.d}</td><td>${x.l}</td><td>${x.gf}</td><td>${x.ga}</td><td><b>${x.pts}</b></td></tr>`).join('');
+ let opts=data.teams.map(t=>`<option>${t}</option>`).join('');document.getElementById('homeTeam').innerHTML=opts;document.getElementById('awayTeam').innerHTML=opts;
+ let goals={};data.teams.forEach(t=>goals[t]=0); // جاهز للتوسعة بإضافة هدافين لكل مباراة
+ document.getElementById('scorersList').innerHTML='<p>سيتم تفعيل الهدافين بالتفصيل عند إضافة أسماء الهدافين لكل مباراة.</p>';
+}
+render();
+</script>
+</body>
+</html>
