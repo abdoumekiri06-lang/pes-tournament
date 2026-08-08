@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PES Tournament</title>
+<style>
+body{margin:0;font-family:Arial,sans-serif;background:#f4f7f8;color:#17212b}header{background:linear-gradient(135deg,#087f5b,#12b886);color:#fff;padding:28px 16px;text-align:center}nav{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;background:#fff;padding:12px;position:sticky;top:0;z-index:2;box-shadow:0 2px 10px #0001}button{background:#087f5b;color:#fff;border:0;border-radius:9px;padding:10px 14px;cursor:pointer}.wrap{max-width:1000px;margin:20px auto;padding:0 12px}.card{background:#fff;padding:18px;border-radius:15px;margin-bottom:16px;box-shadow:0 4px 14px #0000000b}h2{margin-top:0}table{width:100%;border-collapse:collapse}th,td{padding:9px;border-bottom:1px solid #eee;text-align:center}.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.match{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;padding:13px 4px}.score{font-size:21px;font-weight:bold}.hidden{display:none}.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.team{text-align:center;border:1px solid #eee;border-radius:12px;padding:12px}.team img{width:70px;height:70px;object-fit:cover;border-radius:50%;background:#eee}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}input,select{width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;box-sizing:border-box;margin:4px 0}.danger{background:#c92a2a}.muted{color:#667085;font-size:13px}
+</style>
+</head>
+<body>
+<header><h1>🏆 PES Tournament</h1><p>Matches • Standings • Top Scorers • Knockout Stage</p></header>
+<nav><button onclick="page('home')">Home</button><button onclick="page('teams')">Teams</button><button onclick="page('matches')">Matches</button><button onclick="page('standings')">Standings</button><button onclick="page('scorers')">Top Scorers</button><button onclick="page('knockout')">Knockout Stage</button><button onclick="page('admin')">🔐 Admin</button></nav>
+<div class="wrap">
+<section id="home" class="page"><div class="card"><h2>Welcome</h2><p>Welcome to the PES Tournament. Follow every result and the road to the final.</p></div><div class="card"><h2>Latest Results</h2><div id="latest"></div></div></section>
+<section id="teams" class="page hidden"><div class="card"><h2>Teams</h2><div id="teamsBox" class="teams"></div></div></section>
+<section id="matches" class="page hidden"><div class="card"><h2>Matches</h2><div class="tabs"><button onclick="filterMatches('all')">All</button><button onclick="filterMatches('group')">Group Stage</button><button onclick="filterMatches('r16')">Round of 16</button><button onclick="filterMatches('qf')">Quarter-finals</button><button onclick="filterMatches('sf')">Semi-finals</button><button onclick="filterMatches('final')">Final</button></div><div id="matchesBox"></div></div></section>
+<section id="standings" class="page hidden"><div class="card"><h2>Group Standings</h2><table><thead><tr><th>#</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr></thead><tbody id="standBox"></tbody></table></div></section>
+<section id="scorers" class="page hidden"><div class="card"><h2>Top Scorers</h2><table><thead><tr><th>#</th><th>Player</th><th>Team</th><th>Goals</th></tr></thead><tbody id="scoreBox"></tbody></table></div></section>
+<section id="knockout" class="page hidden"><div class="card"><h2>Knockout Stage</h2><div id="knockBox"></div></div></section>
+<section id="admin" class="page hidden"><div class="card" id="login"><h2>Admin Login</h2><input id="pw" type="password" placeholder="Password"><button onclick="login()">Login</button><p id="msg"></p></div><div class="card hidden" id="panel"><h2>Admin Panel</h2><p class="muted">This demo stores data in this browser. A shared online database will be connected in the next deployment step.</p><div id="adminBox"></div><button class="danger" onclick="logout()">Logout</button></div></section>
+</div>
+<script>
+const PASS="1234";
+const teams=[{name:"Team A",img:""},{name:"Team B",img:""},{name:"Team C",img:""},{name:"Team D",img:""}];
+let matches=JSON.parse(localStorage.getItem("pesMatches")||"null")||[
+{id:1,stage:"group",home:"Team A",away:"Team B",hs:null,as:null,date:"2026-08-10"},
+{id:2,stage:"group",home:"Team C",away:"Team D",hs:null,as:null,date:"2026-08-10"},
+{id:3,stage:"group",home:"Team A",away:"Team C",hs:null,as:null,date:"2026-08-11"},
+{id:4,stage:"group",home:"Team B",away:"Team D",hs:null,as:null,date:"2026-08-11"}
+];
+let scorers=JSON.parse(localStorage.getItem("pesScorers")||"null")||[];
+function save(){localStorage.setItem("pesMatches",JSON.stringify(matches));localStorage.setItem("pesScorers",JSON.stringify(scorers));render()}
+function page(id){document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));document.getElementById(id).classList.remove("hidden");render()}
+function score(m){return m.hs==null?"-":m.hs+" - "+m.as}
+function stageName(s){return {group:"Group Stage",r16:"Round of 16",qf:"Quarter-finals",sf:"Semi-finals",final:"Final"}[s]}
+function filterMatches(f){let arr=f==="all"?matches:matches.filter(m=>m.stage===f);document.getElementById("matchesBox").innerHTML=arr.map(m=>`<div class="match"><span><b>${m.home}</b><br><small>${m.date} • ${stageName(m.stage)}</small></span><span class="score">${score(m)}</span><span><b>${m.away}</b></span></div>`).join("")||"<p>No matches.</p>"}
+function render(){
+document.getElementById("teamsBox").innerHTML=teams.map(t=>`<div class="team">${t.img?`<img src="${t.img}">`:`<div style="height:70px;font-size:45px">⚽</div>`}<b>${t.name}</b></div>`).join("");
+filterMatches("all");
+document.getElementById("latest").innerHTML=matches.filter(m=>m.hs!=null).slice(-5).reverse().map(m=>`<div class="match"><b>${m.home}</b><span class="score">${score(m)}</span><b>${m.away}</b></div>`).join("")||"<p class='muted'>No results yet.</p>";
+let s={};teams.forEach(t=>s[t.name]={p:0,w:0,d:0,l:0,gd:0,pts:0});matches.filter(m=>m.stage==="group"&&m.hs!=null).forEach(m=>{let a=s[m.home],b=s[m.away];a.p++;b.p++;a.gd+=m.hs-m.as;b.gd+=m.as-m.hs;if(m.hs>m.as){a.w++;b.l++;a.pts+=3}else if(m.hs<m.as){b.w++;a.l++;b.pts+=3}else{a.d++;b.d++;a.pts++;b.pts++}});document.getElementById("standBox").innerHTML=Object.entries(s).sort((a,b)=>b[1].pts-a[1].pts||b[1].gd-a[1].gd).map((x,i)=>`<tr><td>${i+1}</td><td><b>${x[0]}</b></td><td>${x[1].p}</td><td>${x[1].w}</td><td>${x[1].d}</td><td>${x[1].l}</td><td>${x[1].gd}</td><td><b>${x[1].pts}</b></td></tr>`).join("");
+document.getElementById("scoreBox").innerHTML=scorers.sort((a,b)=>b.goals-a.goals).map((x,i)=>`<tr><td>${i+1}</td><td>${x.player}</td><td>${x.team}</td><td><b>${x.goals}</b></td></tr>`).join("")||"<tr><td colspan='4'>No scorers yet.</td></tr>";
+let stages=["r16","qf","sf","final"];document.getElementById("knockBox").innerHTML=stages.map(st=>`<div class="card"><h3>${stageName(st)}</h3>${matches.filter(m=>m.stage===st).map(m=>`<div class="match"><b>${m.home}</b><span class="score">${score(m)}</span><b>${m.away}</b></div>`).join("")||"<p class='muted'>Matches will appear here when added by admin.</p>"}</div>`).join("");
+if(!document.getElementById("panel").classList.contains("hidden"))adminRender();
+}
+function login(){if(document.getElementById("pw").value===PASS){document.getElementById("login").classList.add("hidden");document.getElementById("panel").classList.remove("hidden");adminRender()}else document.getElementById("msg").textContent="Wrong password."}
+function logout(){document.getElementById("panel").classList.add("hidden");document.getElementById("login").classList.remove("hidden")}
+function adminRender(){document.getElementById("adminBox").innerHTML=matches.map((m,i)=>`<div class="card"><b>${m.home} vs ${m.away}</b><p class="muted">${stageName(m.stage)} • ${m.date}</p><div class="grid"><input id="h${i}" type="number" min="0" placeholder="Home score" value="${m.hs??''}"><input id="a${i}" type="number" min="0" placeholder="Away score" value="${m.as??''}"></div><button onclick="setScore(${i})">Save Result</button></div>`).join("")+`<div class="card"><h3>Add Top Scorer</h3><input id="sp" placeholder="Player name"><input id="st" placeholder="Team"><input id="sg" type="number" min="1" placeholder="Goals"><button onclick="addScorer()">Add Scorer</button></div>`}
+function setScore(i){let h=document.getElementById("h"+i).value,a=document.getElementById("a"+i).value;if(h===""||a==="")return alert("Enter both scores.");matches[i].hs=+h;matches[i].as=+a;save();alert("Result saved.");}
+function addScorer(){let p=document.getElementById("sp").value,t=document.getElementById("st").value,g=+document.getElementById("sg").value;if(!p||!t||!g)return alert("Complete all fields.");let old=scorers.find(x=>x.player.toLowerCase()===p.toLowerCase()&&x.team.toLowerCase()===t.toLowerCase());if(old)old.goals+=g;else scorers.push({player:p,team:t,goals:g});save();alert("Scorer added.");}
+render();
+</script>
+</body></html>
